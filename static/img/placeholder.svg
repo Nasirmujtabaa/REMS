@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Property image unavailable">
+  <rect width="800" height="600" fill="#e4eae1"/>
+  <rect y="430" width="800" height="170" fill="#A9B8A5"/>
+  <rect x="210" y="190" width="380" height="250" fill="#263B36"/>
+  <polygon points="190,200 400,95 610,200" fill="#34383A"/>
+  <rect x="270" y="260" width="70" height="90" fill="#D6B98C"/>
+  <rect x="460" y="260" width="70" height="90" fill="#D6B98C"/>
+  <rect x="365" y="330" width="70" height="110" fill="#B87554"/>
+  <text x="400" y="530" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#263B36">EstateFlow</text>
+</svg>

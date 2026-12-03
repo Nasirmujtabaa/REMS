@@ -1,0 +1,65 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% block title %}{{ p.title }}{% endblock %}
+{% block dash_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <a href="{% url 'dealers:properties' %}" class="small"><i class="bi bi-arrow-left"></i> My properties</a>
+    <h1 class="dash-title mt-1">{{ p.title }}</h1>
+    <div class="text-muted small">{{ p.property_code }} · {{ p.category.get_segment_display }} {{ p.category.name }} · {{ p.locality|default:p.location }}, {{ p.city }}</div>
+  </div>
+  <div class="d-flex gap-2 flex-wrap align-items-center">
+    <span class="status status-{{ p.status_key }}" style="font-size:.85rem">{{ p.status_label }}</span>
+    <a class="btn btn-ef-outline btn-sm" href="{% url 'dealers:property_edit' p.pk %}"><i class="bi bi-pencil me-1"></i>Edit</a>
+    {% if p.approval_status == 'approved' %}<a class="btn btn-ef btn-sm" href="{% url 'properties:detail' p.pk %}"><i class="bi bi-eye me-1"></i>View as buyer</a>{% endif %}
+  </div>
+</div>
+
+{% if p.approval_status == 'pending' %}<div class="alert alert-warning"><i class="bi bi-hourglass-split me-1"></i> This listing is waiting for administrator approval. Buyers cannot see it yet.</div>
+{% elif p.approval_status == 'draft' %}<div class="alert alert-secondary"><i class="bi bi-pencil-square me-1"></i> Draft - hidden from buyers. {% if gallery %}Submit it when you are ready.{% else %}Add at least one photo, then submit it.{% endif %}</div>
+{% elif p.approval_status == 'rejected' %}<div class="alert alert-danger"><i class="bi bi-x-octagon me-1"></i> This listing was rejected. Edit it and submit again.</div>{% endif %}
+
+<div class="row g-3 mb-4">{% for label, value in stats %}<div class="col-6 col-md-3"><div class="stat-card"><div><strong>{{ value }}</strong><span>{{ label }}</span></div></div></div>{% endfor %}</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="gallery-main" style="cursor:default"><img src="{{ p.cover_url }}" alt="{{ p.title }}" onerror="this.onerror=null;this.src='{% static 'img/placeholder.svg' %}'"></div>
+    {% if gallery|length > 1 %}<div class="gallery-thumbs">{% for img in gallery %}<img src="{{ img.url }}" alt="Photo {{ forloop.counter }}" loading="lazy" style="opacity:1;cursor:default" onerror="this.onerror=null;this.src='{% static 'img/placeholder.svg' %}'">{% endfor %}</div>{% endif %}
+    {% if not gallery %}<div class="alert alert-warning mt-3 mb-0">No photos yet. <a href="{% url 'dealers:property_edit' p.pk %}">Add photos</a> - a listing needs at least one to be published.</div>{% endif %}
+    <div class="card-ef p-4 mt-3">
+      <h5>Details</h5>
+      <div class="row small g-2">
+        <div class="col-6"><strong>Price</strong><br>{{ p.display_price }}</div>
+        <div class="col-6"><strong>Purpose</strong><br>For {{ p.get_listing_type_display }}</div>
+        <div class="col-6"><strong>Area</strong><br>{{ p.display_area }}</div>
+        <div class="col-6"><strong>Furnishing</strong><br>{{ p.get_furnishing_display }}</div>
+        {% if p.category.has_rooms %}<div class="col-6"><strong>Bedrooms / bathrooms</strong><br>{{ p.bedrooms }} / {{ p.bathrooms }}</div>{% endif %}
+        <div class="col-6"><strong>Address</strong><br>{{ p.address|default:p.location }}, {{ p.city }}, {{ p.state }} - {{ p.postal_code }}</div>
+      </div>
+      <hr><div class="small">{{ p.description|linebreaksbr }}</div>
+      {% if p.amenities.all %}<hr>{% for a in p.amenities.all %}<span class="amenity-pill"><i class="bi {{ a.icon }}"></i>{{ a.name }}</span>{% endfor %}{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-ef p-4 mb-3">
+      <h5 class="mb-3">Listing status</h5>
+      <div class="d-flex flex-wrap gap-2">
+        {% if p.approval_status == 'draft' or p.approval_status == 'rejected' %}
+          <form method="post" action="{% url 'dealers:listing_action' p.pk %}">{% csrf_token %}<input type="hidden" name="action" value="submit"><input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-ef btn-sm"><i class="bi bi-send me-1"></i>Submit for publication</button></form>
+        {% endif %}
+        {% if p.approval_status == 'approved' or p.approval_status == 'pending' %}
+          <form method="post" action="{% url 'dealers:listing_action' p.pk %}" data-confirm="Hide this listing from buyers and move it back to drafts?">{% csrf_token %}<input type="hidden" name="action" value="draft"><input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-light-ef btn-sm">Move to draft</button></form>
+        {% endif %}
+        {% for v, l in p.Availability.choices %}{% if p.availability != v %}
+          <form method="post" action="{% url 'dealers:listing_action' p.pk %}">{% csrf_token %}<input type="hidden" name="action" value="{{ v }}"><input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-light-ef btn-sm">Mark {{ l|lower }}</button></form>
+        {% endif %}{% endfor %}
+      </div>
+      <div class="small text-muted mt-3">Only <strong>Published</strong> + <strong>Available</strong> listings appear in buyer searches.</div>
+    </div>
+    <div class="card-ef mb-3"><div class="card-header-ef">Recent enquiries <a href="{% url 'dealers:enquiries' %}" class="btn btn-sm btn-ef-outline">All</a></div>
+      <ul class="list-group list-group-flush">{% for i in enquiries %}<li class="list-group-item"><div class="d-flex justify-content-between"><strong>{{ i.customer.display_name }}</strong><span class="status status-{{ i.status }}">{{ i.get_status_display }}</span></div><div class="small text-muted">{{ i.message|truncatechars:90 }}</div></li>{% empty %}<li class="list-group-item text-muted text-center py-3">No enquiries yet.</li>{% endfor %}</ul></div>
+    <div class="card-ef"><div class="card-header-ef">Viewing requests <a href="{% url 'dealers:visits' %}" class="btn btn-sm btn-ef-outline">All</a></div>
+      <ul class="list-group list-group-flush">{% for b in visits %}<li class="list-group-item d-flex justify-content-between"><span><strong>{{ b.customer.display_name }}</strong><br><small class="text-muted">{{ b.date|date:"d M" }}, {{ b.get_time_slot_display }}</small></span><span class="status status-{{ b.status }} align-self-center">{{ b.get_status_display }}</span></li>{% empty %}<li class="list-group-item text-muted text-center py-3">No viewing requests.</li>{% endfor %}</ul></div>
+  </div>
+</div>
+{% endblock %}

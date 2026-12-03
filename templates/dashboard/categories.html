@@ -1,0 +1,16 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Categories{% endblock %}
+{% block dash_content %}
+<h1 class="dash-title">Property categories</h1><p class="text-muted mb-4">Categories appear on the homepage and in the filters.</p>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card-ef"><div class="table-responsive"><table class="table table-ef"><thead><tr><th>Category</th><th>Icon</th><th>Properties</th><th class="text-end">Actions</th></tr></thead><tbody>
+    {% for c in categories %}<tr><td><strong>{{ c.name }}</strong><div class="small text-muted">{{ c.description }}</div></td><td><i class="bi {{ c.icon }} fs-5 text-terracotta"></i></td><td>{{ c.total }}</td>
+      <td class="text-end text-nowrap"><a class="btn btn-light-ef btn-sm" href="?edit={{ c.pk }}"><i class="bi bi-pencil"></i></a>
+      <form class="d-inline" method="post" action="{% url 'dashboard:category_delete' c.pk %}" data-confirm="Delete the category '{{ c.name }}'?">{% csrf_token %}<button class="btn btn-light-ef btn-sm text-danger"><i class="bi bi-trash"></i></button></form></td></tr>
+    {% endfor %}</tbody></table></div></div></div>
+  <div class="col-lg-5"><div class="card-ef p-4"><h5 class="mb-3">{% if editing %}Edit "{{ editing.name }}"{% else %}Add category{% endif %}</h5>
+    <form method="post" novalidate>{% csrf_token %}{% include 'partials/form_fields.html' with form=form single=True %}
+      <button class="btn btn-ef mt-3">Save</button>{% if editing %} <a class="btn btn-light-ef mt-3" href="{% url 'dashboard:categories' %}">Cancel</a>{% endif %}</form>
+    <div class="form-text mt-3">Icon: any <a href="https://icons.getbootstrap.com" target="_blank" rel="noopener">Bootstrap Icons</a> class, e.g. <code>bi-building</code>.</div></div></div>
+</div>
+{% endblock %}

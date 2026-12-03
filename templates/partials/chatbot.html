@@ -1,0 +1,26 @@
+{% load static %}
+<div id="chatWidget" data-message-url="{% url 'chatbot:message' %}" data-history-url="{% url 'chatbot:history' %}" data-placeholder="{% static 'img/placeholder.svg' %}">
+  <div id="chatNudge" class="chat-nudge" role="status"><button type="button" aria-label="Dismiss">&times;</button>Hi! 👋 Looking for a home or office? <strong>Ask me</strong> - I search real listings.</div>
+  <button id="chatFab" class="chat-fab" aria-label="Open EstateFlow AI Assistant" aria-expanded="false" aria-controls="chatPanel">
+    <span class="fab-ai">AI</span>
+    <span class="fab-icon"><i class="bi bi-chat-dots-fill"></i></span>
+    <span class="fab-label"><strong>Ask EstateFlow AI</strong><small>Find properties instantly</small></span>
+  </button>
+  <div id="chatPanel" class="chat-panel" role="dialog" aria-label="EstateFlow AI Assistant">
+    <div class="chat-head">
+      <span class="avatar-circle" style="background:var(--ef-sand);color:var(--ef-forest)"><i class="bi bi-stars"></i></span>
+      <div><strong>EstateFlow AI Assistant</strong><small><span class="dot d-inline-block me-1"></span>Answers from real published listings</small></div>
+    </div>
+    <div class="chat-body" id="chatBody" aria-live="polite"></div>
+    <div class="chat-chips" id="chatChips">
+      <button type="button">Show 2 BHK apartments in Bengaluru under ₹70 lakh</button>
+      <button type="button">I want to rent a villa in Mysuru</button>
+      <button type="button">Show commercial office space for rent</button>
+      <button type="button">How do I contact a dealer?</button>
+    </div>
+    <form class="chat-input" id="chatForm" autocomplete="off">
+      <input type="text" id="chatInput" class="form-control" maxlength="500" placeholder="Ask about properties..." aria-label="Your message" required>
+      <button class="btn btn-ef" id="chatSend" type="submit" aria-label="Send"><i class="bi bi-send"></i></button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<section class="section"><div class="container"><div class="row g-5">
+  <div class="col-lg-5">
+    <span class="eyebrow">Get in touch</span><h1 class="section-title">We'd love to hear from you</h1>
+    <p class="text-muted">Questions about a listing, becoming an owner or partnering with us? Send a message.</p>
+    <p class="mb-1"><i class="bi bi-geo-alt text-terracotta me-2"></i>Chanakya Property Consultants , Devanhalli</p>
+    <p class="mb-1"><i class="bi bi-envelope text-terracotta me-2"></i>nasir@gmail.com</p>
+    <p><i class="bi bi-telephone text-terracotta me-2"></i>+91 9541118287 <span class="text-muted">(sample)</span></p>
+  </div>
+  <div class="col-lg-7"><div class="card-ef p-4">
+    <form method="post" novalidate>{% csrf_token %}
+      {% include 'partials/form_fields.html' with form=form %}
+      <button class="btn btn-ef mt-3" type="submit">Send message</button>
+    </form></div></div>
+</div></div></section>
+{% endblock %}

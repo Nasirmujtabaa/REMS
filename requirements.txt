@@ -1,0 +1,8 @@
+# Core requirements (no database driver here, so installation always succeeds - SQLite works out of the box)
+Django>=5.1,<5.3
+djangorestframework>=3.15
+Pillow>=10.0
+python-dotenv>=1.0
+whitenoise>=6.6
+requests>=2.31
+gunicorn>=23.0

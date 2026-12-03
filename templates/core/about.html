@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}About{% endblock %}
+{% block content %}
+<section class="page-banner" style="background-image:url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80')"><div class="container"><span class="eyebrow" style="color:var(--ef-sand)">About us</span><h1>Find Your Space. Manage Your Future.</h1></div></section>
+<section class="section"><div class="container"><div class="row g-5">
+  <div class="col-lg-7 prose">
+    <h2>About EstateFlow</h2>
+    <p>EstateFlow is a real estate management platform that connects property owners, agents and customers in one transparent workspace. It was built as a Full Stack Development academic project using Django, PostgreSQL and Bootstrap 5.</p>
+    <p>Customers can search and filter listings, save favourites, compare properties, schedule visits and send enquiries. Owners and agents can publish listings, upload photos, answer enquiries and track performance. Administrators review listings, manage users and monitor analytics.</p>
+    <h4>Smart assistance</h4>
+    <p>The EstateFlow AI Assistant answers questions using real listings stored in the database. It never invents properties, prices or availability.</p>
+    <p class="text-muted small">All listings, people and testimonials shown on this website are sample data created for demonstration.</p>
+  </div>
+  <div class="col-lg-5"><div class="card-ef p-4">
+    <h5>Platform at a glance</h5>
+    <ul class="list-unstyled mt-3 mb-0">
+      <li class="mb-2"><i class="bi bi-check2-circle text-terracotta me-2"></i>Three roles: Admin, Owner / Agent, Customer</li>
+      <li class="mb-2"><i class="bi bi-check2-circle text-terracotta me-2"></i>Approval workflow for listings</li>
+      <li class="mb-2"><i class="bi bi-check2-circle text-terracotta me-2"></i>Visit booking with slot validation</li>
+      <li class="mb-2"><i class="bi bi-check2-circle text-terracotta me-2"></i>In-app notifications</li>
+      <li><i class="bi bi-check2-circle text-terracotta me-2"></i>Analytics dashboards with charts</li>
+    </ul></div></div>
+</div></div></section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Enquiries{% endblock %}
+{% block dash_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="dash-title">Enquiries</h1><p class="text-muted mb-0">Respond to customers and update the status.</p></div>
+  {% if user.is_admin_role %}<a class="btn btn-ef-outline" href="{% url 'dashboard:export' 'inquiries' %}"><i class="bi bi-download me-1"></i>Export CSV</a>{% endif %}
+</div>
+<div class="mb-3 d-flex gap-2 flex-wrap"><a class="btn btn-sm {% if not status %}btn-ef{% else %}btn-light-ef{% endif %}" href="?">All</a>{% for v, l in statuses %}<a class="btn btn-sm {% if status == v %}btn-ef{% else %}btn-light-ef{% endif %}" href="?status={{ v }}">{{ l }}</a>{% endfor %}</div>
+{% for i in page_obj %}
+<div class="card-ef p-4 mb-3">
+  <div class="d-flex flex-wrap justify-content-between gap-2">
+    <div><strong>{{ i.customer.display_name }}</strong> <span class="text-muted small">· {{ i.customer.email }}{% if i.phone %} · {{ i.phone }}{% endif %}</span>
+      <div class="small text-muted">About <a href="{% url 'properties:detail' i.property.pk %}">{{ i.property.title }}</a> · {{ i.get_kind_display }} · {{ i.created_at|date:"d M Y, H:i" }}</div></div>
+    <span class="status status-{{ i.status }}">{{ i.get_status_display }}</span>
+  </div>
+  <p class="my-3">{{ i.message|linebreaksbr }}</p>
+  <form method="post" action="{% url 'inquiries:respond' i.pk %}" class="row g-2 align-items-end">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <div class="col-md-3"><label class="form-label small" for="st{{ i.pk }}">Status</label><select name="status" id="st{{ i.pk }}" class="form-select">{% for v, l in statuses %}<option value="{{ v }}" {% if i.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="col-md-7"><label class="form-label small" for="rs{{ i.pk }}">Your response</label><textarea name="response" id="rs{{ i.pk }}" rows="2" maxlength="1500" class="form-control">{{ i.response }}</textarea></div>
+    <div class="col-md-2"><button class="btn btn-ef w-100">Save</button></div>
+  </form>
+</div>
+{% empty %}<div class="card-ef empty-state"><i class="bi bi-inbox"></i>No enquiries found.</div>{% endfor %}
+{% include 'partials/pagination.html' %}
+{% if user.is_admin_role %}
+<h4 class="mt-5 mb-3">Website contact messages</h4>
+<div class="card-ef"><div class="table-responsive"><table class="table table-ef"><thead><tr><th>From</th><th>Subject</th><th>Message</th><th>Received</th><th></th></tr></thead><tbody>
+  {% for m in contact_messages %}<tr><td>{{ m.name }}<div class="small text-muted">{{ m.email }}</div></td><td>{{ m.subject }}</td><td class="small">{{ m.message|truncatechars:120 }}</td><td>{{ m.created_at|date:"d M Y" }}</td>
+    <td><form method="post" action="{% url 'inquiries:toggle_contact' m.pk %}">{% csrf_token %}<button class="btn btn-sm {% if m.is_handled %}btn-ef{% else %}btn-light-ef{% endif %}">{% if m.is_handled %}Handled{% else %}Mark handled{% endif %}</button></form></td></tr>
+  {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No contact messages.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+{% endblock %}

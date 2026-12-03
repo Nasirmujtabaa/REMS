@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block footer %}{% endblock %}
+{% block flash %}{% endblock %}
+{% block content %}
+<div class="dash-layout">
+  {% include 'partials/sidebar.html' %}
+  <section class="dash-main">
+    {% include 'partials/messages.html' %}
+    {% block dash_content %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

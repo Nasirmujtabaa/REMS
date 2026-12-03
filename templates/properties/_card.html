@@ -1,0 +1,24 @@
+{% load static %}
+<article class="prop-card" data-card>
+  <div class="prop-media">
+    <a href="{% url 'properties:detail' p.pk %}" tabindex="-1"><img src="{{ p.cover_url }}" alt="{{ p.title }}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{% static 'img/placeholder.svg' %}'"></a>
+    <div class="prop-badges">
+      <span class="badge-ef {% if p.listing_type == 'rent' %}badge-rent{% else %}badge-sale{% endif %}">{{ p.get_listing_type_display|upper }}</span>
+      {% if p.is_verified %}<span class="badge-ef badge-verified"><i class="bi bi-patch-check-fill"></i> Verified</span>{% endif %}
+      {% if p.is_new %}<span class="badge-ef badge-new">NEW</span>{% endif %}
+      {% if not p.is_available %}<span class="badge-ef badge-terracotta">{{ p.get_availability_display }}</span>{% endif %}
+    </div>
+    <button type="button" class="fav-btn {% if p.pk in fav_ids %}active{% endif %}" data-fav-toggle data-url="{% url 'properties:favorite' p.pk %}" {% if remove_on_unfav %}data-remove-card="1"{% endif %} aria-label="Save to favorites" aria-pressed="{% if p.pk in fav_ids %}true{% else %}false{% endif %}"><i class="bi {% if p.pk in fav_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i></button>
+  </div>
+  <div class="prop-body">
+    <div class="prop-seg">{{ p.category.get_segment_display }} · {{ p.category.name }}</div>
+    <div class="prop-price">{{ p.display_price }}{% if p.price_per_sqft %} <span class="prop-sqft">· ₹{{ p.price_per_sqft }}/sq ft</span>{% endif %}</div>
+    <h3 class="prop-title"><a href="{% url 'properties:detail' p.pk %}">{{ p.title }}</a></h3>
+    <div class="prop-loc mb-3"><i class="bi bi-geo-alt"></i> {% if p.locality %}{{ p.locality }}{% else %}{{ p.location }}{% endif %}, {{ p.city }}</div>
+    <div class="prop-specs">
+      {% if p.bedrooms %}<span><i class="bi bi-door-closed"></i>{{ p.bedrooms }} Bed</span>{% endif %}
+      {% if p.bathrooms %}<span><i class="bi bi-droplet"></i>{{ p.bathrooms }} Bath</span>{% endif %}
+      <span><i class="bi bi-arrows-fullscreen"></i>{{ p.display_area }}</span>
+    </div>
+  </div>
+</article>

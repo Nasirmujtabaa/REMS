@@ -1,0 +1,37 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% block title %}Owner dashboard{% endblock %}
+{% block dash_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h1 class="dash-title">Dealer dashboard</h1><p class="text-muted mb-0">Welcome, {{ user.display_name }}{% if user.profile.company_name %} · {{ user.profile.company_name }}{% endif %}. Live numbers from your listings.</p></div>
+  <a href="{% url 'dealers:property_add' %}" class="btn btn-ef"><i class="bi bi-plus-lg me-1"></i>Add property</a>
+</div>
+{% if needs_attention %}<div class="alert alert-warning d-flex justify-content-between align-items-center"><span><i class="bi bi-exclamation-triangle me-1"></i> {{ needs_attention }} listing{{ needs_attention|pluralize }} in draft or rejected status - buyers cannot see {{ needs_attention|pluralize:"it,them" }}.</span><a class="btn btn-sm btn-ef-outline" href="{% url 'dealers:properties' %}?status=draft">Review</a></div>{% endif %}
+{% include 'dashboard/_stats.html' %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-7"><div class="card-ef"><div class="card-header-ef">Listing performance</div><div class="p-3"><div class="chart-box"><canvas id="chViews"></canvas></div></div></div></div>
+  <div class="col-lg-5"><div class="card-ef"><div class="card-header-ef">Listing status</div><div class="p-3"><div class="chart-box"><canvas id="chStatus"></canvas></div></div></div></div>
+  <div class="col-lg-12"><div class="card-ef"><div class="card-header-ef">Enquiries per month</div><div class="p-3"><div class="chart-box" style="height:220px"><canvas id="chInq"></canvas></div></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="card-ef"><div class="card-header-ef">Upcoming viewings <a href="{% url 'dealers:visits' %}" class="btn btn-sm btn-ef-outline">Manage</a></div>
+    <ul class="list-group list-group-flush">{% for b in upcoming %}<li class="list-group-item d-flex justify-content-between"><span><strong>{{ b.property.title }}</strong><br><small class="text-muted">{{ b.customer.display_name }} · {{ b.date|date:"d M" }}, {{ b.get_time_slot_display }}</small></span><span class="status status-{{ b.status }} align-self-center">{{ b.get_status_display }}</span></li>{% empty %}<li class="list-group-item text-muted text-center py-4">No upcoming viewings.</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-6"><div class="card-ef"><div class="card-header-ef">Recent enquiries <a href="{% url 'dealers:enquiries' %}" class="btn btn-sm btn-ef-outline">View all</a></div>
+    <ul class="list-group list-group-flush">{% for i in recent_inquiries %}<li class="list-group-item d-flex justify-content-between"><span><strong>{{ i.customer.display_name }}</strong><br><small class="text-muted">{{ i.property.title }}</small></span><span class="status status-{{ i.status }} align-self-center">{{ i.get_status_display }}</span></li>{% empty %}<li class="list-group-item text-muted text-center py-4">No enquiries yet.</li>{% endfor %}</ul></div></div>
+</div>
+<div class="card-ef mt-4"><div class="card-header-ef">Property performance <a href="{% url 'dealers:properties' %}" class="btn btn-sm btn-ef-outline">Manage properties</a></div>
+  <div class="table-responsive"><table class="table table-ef"><thead><tr><th>Property</th><th>Status</th><th>Views</th><th>Saved</th><th>Enquiries</th><th>Viewing requests</th></tr></thead><tbody>
+  {% for p in performance %}<tr><td><a href="{% url 'dealers:property_detail' p.pk %}" class="fw-semibold">{{ p.title }}</a></td><td><span class="status status-{{ p.status_key }}">{{ p.status_label }}</span></td><td>{{ p.views_count }}</td><td>{{ p.favs }}</td><td>{{ p.inq }}</td><td>{{ p.visit_count }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">Add a property to start tracking performance.</td></tr>{% endfor %}</tbody></table></div></div>
+{{ charts|json_script:"chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+  const d = JSON.parse(document.getElementById('chart-data').textContent);
+  efChart('chViews', 'bar', d.views.labels, [{ label: 'Views', data: d.views.views }, { label: 'Favorites', data: d.views.favs }, { label: 'Enquiries', data: d.views.inq }]);
+  efChart('chStatus', 'doughnut', d.status.labels, [{ data: d.status.data }]);
+  efChart('chInq', 'line', d.inquiries.labels, [{ label: 'Enquiries', data: d.inquiries.data, borderColor: '#B87554' }]);
+</script>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="container auth-wrap py-4"><div class="auth-card w-100"><div class="row g-0">
+  <div class="col-lg-5 d-none d-lg-block auth-side" style="background-image:url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80')">
+    <div class="p-5 d-flex flex-column justify-content-end h-100"><h2 class="text-white">Welcome back.</h2><p class="mb-0" style="color:#d9e0dc">Pick up where you left off - your favourites, visits and enquiries are waiting.</p></div>
+  </div>
+  <div class="col-lg-7 p-4 p-md-5">
+    <h1 class="h2 mb-1">Buyer login</h1><p class="text-muted mb-4">Use your username or e-mail address.</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% include 'partials/form_fields.html' with form=form single=True %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-ef w-100 mt-4" type="submit">Log in</button>
+    </form>
+    <p class="mt-4 mb-0 text-center">New to EstateFlow? <a href="{% url 'accounts:register' %}">Create a buyer account</a><br><span class="small text-muted">Property dealer? <a href="{% url 'dealers:login' %}">Dealer login</a></span></p>
+  </div>
+</div></div></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Activity logs{% endblock %}
+{% block dash_content %}
+<h1 class="dash-title">Activity logs</h1><p class="text-muted mb-3">Audit trail of important actions on the platform.</p>
+<form class="row g-2 mb-3" method="get"><div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Search action, detail or user"></div><div class="col-md-2"><button class="btn btn-ef w-100">Search</button></div></form>
+<div class="card-ef"><div class="table-responsive"><table class="table table-ef"><thead><tr><th>When</th><th>User</th><th>Action</th><th>Detail</th><th>IP</th></tr></thead><tbody>
+  {% for l in page_obj %}<tr><td class="text-nowrap">{{ l.created_at|date:"d M Y, H:i" }}</td><td>{{ l.user.username|default:"system" }}</td><td><span class="status status-contacted">{{ l.action }}</span></td><td class="small">{{ l.detail }}</td><td class="small text-muted">{{ l.ip_address|default:"-" }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No activity recorded yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% include 'partials/pagination.html' %}
+{% endblock %}

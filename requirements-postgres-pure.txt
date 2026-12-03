@@ -1,0 +1,5 @@
+# Core + pure-Python PostgreSQL driver.
+# It loads libpq.dll from your own PostgreSQL installation instead of a DLL bundled inside the wheel.
+# Add  C:\Program Files\PostgreSQL\<version>\bin  to PATH (restart the terminal) so libpq.dll can be found.
+-r requirements.txt
+psycopg>=3.1

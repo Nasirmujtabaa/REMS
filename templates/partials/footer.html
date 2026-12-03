@@ -1,0 +1,42 @@
+<footer class="ef-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="ef-brand text-white mb-2" style="color:#fff">EstateFlow</div>
+        <p class="small">Find Your Space. Manage Your Future.<br>Verified properties to buy and rent across India, with smart AI assistance.</p>
+        <div class="social mt-3">
+          <a href="https://www.instagram.com" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+          <a href="https://www.linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+          <a href="https://x.com" target="_blank" rel="noopener" aria-label="X"><i class="bi bi-twitter-x"></i></a>
+          <a href="https://www.youtube.com" target="_blank" rel="noopener" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Explore</h6>
+        <a href="{% url 'properties:list' %}">All properties</a>
+        <a href="{% url 'properties:list' %}?listing_type=sale">Buy</a>
+        <a href="{% url 'properties:list' %}?listing_type=rent">Rent</a>
+        <a href="{% url 'dealers:landing' %}">For Dealers</a>
+        <a href="{% url 'dealers:register' %}">List a property</a>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Company</h6>
+        <a href="{% url 'core:about' %}">About</a>
+        <a href="{% url 'core:contact' %}">Contact</a>
+        <a href="{% url 'core:privacy' %}">Privacy policy</a>
+        <a href="{% url 'core:terms' %}">Terms &amp; conditions</a>
+      </div>
+      <div class="col-lg-4">
+        <h6>Contact</h6>
+        <p class="small mb-1"><i class="bi bi-geo-alt me-2"></i>Chanakya Property Consultants, Devanhalli</p>
+        <p class="small mb-1"><i class="bi bi-envelope me-2"></i>nasir@gmail.com</p>
+        <p class="small mb-0"><i class="bi bi-telephone me-2"></i>+91 9541118287 <span class="opacity-75">(sample)</span></p>
+      </div>
+    </div>
+    <hr class="my-4">
+    <div class="d-flex flex-wrap justify-content-between small">
+      <span>&copy; {% now "Y" %} EstateFlow. Academic project - all listings are sample data.</span>
+      <span>Photography from <a class="d-inline" href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> contributors.</span>
+    </div>
+  </div>
+</footer>

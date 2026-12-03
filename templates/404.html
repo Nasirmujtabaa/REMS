@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<div class="container error-page"><div class="w-100">
+  <div class="error-code">404</div>
+  <h1 class="h2">We couldn't find that page</h1>
+  <p class="text-muted">The property or page you're looking for may have been moved or removed.</p>
+  <a href="{% url 'core:home' %}" class="btn btn-ef me-2">Back to home</a>
+  <a href="{% url 'properties:list' %}" class="btn btn-ef-outline">Explore properties</a>
+</div></div>
+{% endblock %}

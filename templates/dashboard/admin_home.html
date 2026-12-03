@@ -1,0 +1,37 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Admin dashboard{% endblock %}
+{% block dash_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h1 class="dash-title">Admin dashboard</h1><p class="text-muted mb-0">Platform overview and analytics.</p></div>
+  <div class="dropdown"><button class="btn btn-ef-outline dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-download me-1"></i>Export CSV</button>
+    <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" href="{% url 'dashboard:export' 'users' %}">Users</a></li><li><a class="dropdown-item" href="{% url 'dashboard:export' 'properties' %}">Properties</a></li><li><a class="dropdown-item" href="{% url 'dashboard:export' 'bookings' %}">Bookings</a></li><li><a class="dropdown-item" href="{% url 'dashboard:export' 'inquiries' %}">Enquiries</a></li></ul></div>
+</div>
+{% include 'dashboard/_stats.html' %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-4"><div class="card-ef"><div class="card-header-ef">Properties by category</div><div class="p-3"><div class="chart-box"><canvas id="chCategory"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="card-ef"><div class="card-header-ef">Properties by city</div><div class="p-3"><div class="chart-box"><canvas id="chCity"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="card-ef"><div class="card-header-ef">Monthly property listings</div><div class="p-3"><div class="chart-box"><canvas id="chListings"></canvas></div></div></div></div>
+  <div class="col-lg-6"><div class="card-ef"><div class="card-header-ef">Booking trends</div><div class="p-3"><div class="chart-box"><canvas id="chBookings"></canvas></div></div></div></div>
+  <div class="col-lg-6"><div class="card-ef"><div class="card-header-ef">User registrations</div><div class="p-3"><div class="chart-box"><canvas id="chUsers"></canvas></div></div></div></div>
+</div>
+<div class="card-ef"><div class="card-header-ef">Pending approvals <a class="btn btn-sm btn-ef-outline" href="{% url 'dashboard:properties' %}?approval=pending">View all</a></div>
+  <div class="table-responsive"><table class="table table-ef"><thead><tr><th>Property</th><th>Owner</th><th>Category</th><th class="text-end">Decision</th></tr></thead><tbody>
+  {% for p in pending %}<tr><td><a class="fw-semibold" href="{% url 'properties:detail' p.pk %}">{{ p.title }}</a><div class="small text-muted">{{ p.city }} · {{ p.display_price }}</div></td><td>{{ p.owner.display_name }}</td><td>{{ p.category.name }}</td>
+    <td class="text-end text-nowrap">
+      <form class="d-inline" method="post" action="{% url 'properties:moderate' p.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve"><input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-ef btn-sm">Approve</button></form>
+      <form class="d-inline" method="post" action="{% url 'properties:moderate' p.pk %}" data-confirm="Reject this listing? The owner will be notified.">{% csrf_token %}<input type="hidden" name="action" value="reject"><input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-light-ef btn-sm text-danger">Reject</button></form></td></tr>
+  {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No listings are waiting for approval.</td></tr>{% endfor %}</tbody></table></div></div>
+{{ charts|json_script:"chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% load static %}<script src="{% static 'js/charts.js' %}"></script>
+<script>
+  const d = JSON.parse(document.getElementById('chart-data').textContent);
+  efChart('chCategory', 'doughnut', d.category.labels, [{ data: d.category.data }]);
+  efChart('chCity', 'bar', d.city.labels, [{ label: 'Properties', data: d.city.data }], { indexAxis: 'y' });
+  efChart('chListings', 'bar', d.listings.labels, [{ label: 'New listings', data: d.listings.data }]);
+  efChart('chBookings', 'line', d.bookings.labels, [{ label: 'Bookings', data: d.bookings.data, borderColor: '#B87554' }]);
+  efChart('chUsers', 'line', d.users.labels, [{ label: 'New users', data: d.users.data, borderColor: '#263B36' }]);
+</script>
+{% endblock %}

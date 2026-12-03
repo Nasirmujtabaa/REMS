@@ -1,0 +1,37 @@
+{% with vn=request.resolver_match.view_name %}
+<aside class="sidebar" aria-label="Dashboard navigation">
+  <div class="side-label">{{ user.get_role_display }}</div>
+  {% if user.is_dealer_role %}
+    <a href="{% url 'dealers:dashboard' %}" class="{% if vn == 'dealers:dashboard' %}active{% endif %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <div class="side-label">Listings</div>
+    <a href="{% url 'dealers:properties' %}" class="{% if vn == 'dealers:properties' or vn == 'dealers:property_detail' or vn == 'dealers:property_edit' %}active{% endif %}"><i class="bi bi-buildings"></i> My properties</a>
+    <a href="{% url 'dealers:property_add' %}" class="{% if vn == 'dealers:property_add' %}active{% endif %}"><i class="bi bi-plus-circle"></i> Add property</a>
+    <div class="side-label">Buyers</div>
+    <a href="{% url 'dealers:enquiries' %}" class="{% if vn == 'dealers:enquiries' %}active{% endif %}"><i class="bi bi-chat-left-text"></i> Enquiries{% if dealer_new_enquiries %} <span class="badge bg-danger">{{ dealer_new_enquiries }}</span>{% endif %}</a>
+    <a href="{% url 'dealers:visits' %}" class="{% if vn == 'dealers:visits' %}active{% endif %}"><i class="bi bi-calendar-check"></i> Viewing requests{% if dealer_pending_visits %} <span class="badge bg-danger">{{ dealer_pending_visits }}</span>{% endif %}</a>
+    <a href="{% url 'dealers:profile' user.pk %}" class="{% if vn == 'dealers:profile' %}active{% endif %}"><i class="bi bi-person-badge"></i> My public page</a>
+  {% elif user.is_admin_role %}
+    <a href="{% url 'dashboard:admin' %}" class="{% if vn == 'dashboard:admin' %}active{% endif %}"><i class="bi bi-speedometer2"></i> Overview</a>
+    <div class="side-label">Manage</div>
+    <a href="{% url 'dashboard:users' %}" class="{% if vn == 'dashboard:users' %}active{% endif %}"><i class="bi bi-people"></i> Users</a>
+    <a href="{% url 'dashboard:properties' %}" class="{% if vn == 'dashboard:properties' %}active{% endif %}"><i class="bi bi-buildings"></i> Properties</a>
+    <a href="{% url 'dealers:property_add' %}" class="{% if vn == 'dealers:property_add' %}active{% endif %}"><i class="bi bi-plus-circle"></i> Add property</a>
+    <a href="{% url 'bookings:manage' %}" class="{% if vn == 'bookings:manage' %}active{% endif %}"><i class="bi bi-calendar-check"></i> Viewing requests</a>
+    <a href="{% url 'inquiries:manage' %}" class="{% if vn == 'inquiries:manage' %}active{% endif %}"><i class="bi bi-chat-left-text"></i> Enquiries</a>
+    <a href="{% url 'dashboard:categories' %}" class="{% if vn == 'dashboard:categories' %}active{% endif %}"><i class="bi bi-tags"></i> Categories</a>
+    <a href="{% url 'dashboard:logs' %}" class="{% if vn == 'dashboard:logs' %}active{% endif %}"><i class="bi bi-journal-text"></i> Activity logs</a>
+    <a href="/django-admin/properties/propertyreport/"><i class="bi bi-flag"></i> Reported listings</a>
+    {% if user.is_superuser %}<a href="{% url 'admin:index' %}"><i class="bi bi-gear"></i> Django admin</a>{% endif %}
+  {% else %}
+    <a href="{% url 'dashboard:customer' %}" class="{% if vn == 'dashboard:customer' %}active{% endif %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <div class="side-label">My activity</div>
+    <a href="{% url 'properties:favorites' %}" class="{% if vn == 'properties:favorites' %}active{% endif %}"><i class="bi bi-heart"></i> Favorites</a>
+    <a href="{% url 'bookings:mine' %}" class="{% if vn == 'bookings:mine' %}active{% endif %}"><i class="bi bi-calendar-check"></i> My viewing requests</a>
+    <a href="{% url 'inquiries:mine' %}" class="{% if vn == 'inquiries:mine' %}active{% endif %}"><i class="bi bi-chat-left-text"></i> My enquiries</a>
+    <a href="{% url 'properties:list' %}"><i class="bi bi-search"></i> Explore properties</a>
+  {% endif %}
+  <div class="side-label">Account</div>
+  <a href="{% url 'notifications:list' %}" class="{% if vn == 'notifications:list' %}active{% endif %}"><i class="bi bi-bell"></i> Notifications{% if unread_notifications %} <span class="badge bg-danger">{{ unread_notifications }}</span>{% endif %}</a>
+  <a href="{% url 'accounts:profile' %}" class="{% if vn == 'accounts:profile' %}active{% endif %}"><i class="bi bi-person-gear"></i> Profile settings</a>
+</aside>
+{% endwith %}

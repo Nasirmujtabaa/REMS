@@ -1,0 +1,34 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Favorites{% endblock %}
+{% block dash_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h1 class="dash-title">Saved properties</h1><p class="text-muted mb-0">Select up to three to compare them side by side.</p></div>
+  <button id="compareBtn" class="btn btn-ef" disabled><i class="bi bi-columns-gap me-1"></i>Compare selected (<span id="compareCount">0</span>)</button>
+</div>
+<div class="row g-4">
+  {% for f in items %}{% with p=f.property %}
+  <div class="col-md-6 col-xl-4" data-card-wrap>
+    <div class="form-check mb-2"><input class="form-check-input compare-check" type="checkbox" value="{{ p.pk }}" id="cmp{{ p.pk }}"><label class="form-check-label small" for="cmp{{ p.pk }}">Add to comparison</label></div>
+    {% include 'properties/_card.html' with remove_on_unfav=True %}
+  </div>{% endwith %}
+  {% empty %}<div class="col-12"><div class="card-ef empty-state"><i class="bi bi-heart"></i><h5>No saved properties yet</h5><p>Tap the heart on any property to save it here.</p><a class="btn btn-ef" href="{% url 'properties:list' %}">Explore properties</a></div></div>{% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  const btn = document.getElementById('compareBtn'), count = document.getElementById('compareCount');
+  function update(){
+    const checked = document.querySelectorAll('.compare-check:checked');
+    count.textContent = checked.length;
+    btn.disabled = checked.length < 2;
+    document.querySelectorAll('.compare-check:not(:checked)').forEach(c => c.disabled = checked.length >= 3);
+  }
+  document.addEventListener('change', e => { if (e.target.classList.contains('compare-check')) update(); });
+  btn.addEventListener('click', function(){
+    const ids = Array.from(document.querySelectorAll('.compare-check:checked')).map(c => 'ids=' + c.value);
+    window.location.href = "{% url 'properties:compare' %}?" + ids.join('&');
+  });
+})();
+</script>
+{% endblock %}

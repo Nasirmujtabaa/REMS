@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Compare properties{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="section-title">Compare properties</h1>
+  {% if props|length < 2 %}
+    <div class="card-ef empty-state"><i class="bi bi-columns-gap"></i>Select at least two properties from your favorites to compare.<br><a href="{% url 'properties:favorites' %}" class="btn btn-ef mt-3">Go to favorites</a></div>
+  {% else %}
+  <div class="card-ef"><div class="table-responsive"><table class="table compare-table align-middle mb-0">
+    <tr><th></th>{% for p in props %}<td style="min-width:230px"><img src="{{ p.cover_url }}" alt="" class="img-fluid rounded mb-2" style="aspect-ratio:4/3;object-fit:cover;width:100%" onerror="this.onerror=null;this.src='{% static 'img/placeholder.svg' %}'"><a href="{% url 'properties:detail' p.pk %}" class="fw-semibold">{{ p.title }}</a></td>{% endfor %}</tr>
+    <tr><th>Price</th>{% for p in props %}<td class="fw-bold text-forest">{{ p.display_price }}</td>{% endfor %}</tr>
+    <tr><th>Listing</th>{% for p in props %}<td>{{ p.get_listing_type_display }}</td>{% endfor %}</tr>
+    <tr><th>Type</th>{% for p in props %}<td>{{ p.category.name }}</td>{% endfor %}</tr>
+    <tr><th>Location</th>{% for p in props %}<td>{{ p.location }}, {{ p.city }}</td>{% endfor %}</tr>
+    <tr><th>Bedrooms</th>{% for p in props %}<td>{{ p.bedrooms }}</td>{% endfor %}</tr>
+    <tr><th>Bathrooms</th>{% for p in props %}<td>{{ p.bathrooms }}</td>{% endfor %}</tr>
+    <tr><th>Built-up area</th>{% for p in props %}<td>{{ p.area_sqft }} sq ft</td>{% endfor %}</tr>
+    <tr><th>Furnishing</th>{% for p in props %}<td>{{ p.get_furnishing_display }}</td>{% endfor %}</tr>
+    <tr><th>Parking</th>{% for p in props %}<td>{% if p.has_parking %}Yes{% else %}No{% endif %}</td>{% endfor %}</tr>
+    <tr><th>Availability</th>{% for p in props %}<td><span class="status status-{{ p.availability }}">{{ p.get_availability_display }}</span></td>{% endfor %}</tr>
+    <tr><th>Amenities</th>{% for p in props %}<td>{% for a in p.amenities.all %}<span class="amenity-pill">{{ a.name }}</span>{% empty %}-{% endfor %}</td>{% endfor %}</tr>
+  </table></div></div>
+  {% endif %}
+</div>
+{% endblock %}

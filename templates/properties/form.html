@@ -1,0 +1,70 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% block title %}{% if mode == 'edit' %}Edit property{% else %}Add property{% endif %}{% endblock %}
+{% block dash_content %}
+<h1 class="dash-title">{% if mode == 'edit' %}Edit property{% else %}Add a new property{% endif %}</h1>
+<p class="text-muted mb-4">{% if user.is_admin_role %}As an administrator your listing is published immediately.{% elif require_approval %}Submitted listings are reviewed by an administrator before buyers can see them. You can also save a draft.{% else %}Submitted listings are published immediately. You can also save a draft.{% endif %}</p>
+<form method="post" enctype="multipart/form-data" novalidate id="propertyForm">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  {% if form.errors and not form.non_field_errors %}<div class="alert alert-danger">Please fix the highlighted fields below.</div>{% endif %}
+
+  <div class="form-section"><h5><span class="num">1</span> Basic details</h5>
+    <div class="row g-3">
+      <div class="col-12">{% include 'partials/field.html' with field=form.title %}</div>
+      <div class="col-12">{% include 'partials/field.html' with field=form.description %}</div>
+      <div class="col-md-3">{% include 'partials/field.html' with field=form.segment %}</div>
+      <div class="col-md-3">{% include 'partials/field.html' with field=form.category %}</div>
+      <div class="col-md-3">{% include 'partials/field.html' with field=form.listing_type %}</div>
+      <div class="col-md-3">{% include 'partials/field.html' with field=form.price %}</div>
+    </div></div>
+
+  <div class="form-section"><h5><span class="num">2</span> Location</h5>
+    <div class="row g-3">
+      <div class="col-md-4">{% include 'partials/field.html' with field=form.city %}</div>
+      <div class="col-md-4">{% include 'partials/field.html' with field=form.locality %}</div>
+      <div class="col-md-4">{% include 'partials/field.html' with field=form.location %}</div>
+      <div class="col-md-6">{% include 'partials/field.html' with field=form.address %}</div>
+      <div class="col-md-3">{% include 'partials/field.html' with field=form.state %}</div>
+      <div class="col-md-3">{% include 'partials/field.html' with field=form.postal_code %}</div>
+    </div></div>
+
+  <div class="form-section"><h5><span class="num">3</span> Property details</h5>
+    <div class="row g-3">
+      <div class="col-md-3" data-rooms-field>{% include 'partials/field.html' with field=form.bedrooms %}</div>
+      <div class="col-md-3" data-bath-field>{% include 'partials/field.html' with field=form.bathrooms %}</div>
+      <div class="col-md-3" data-rooms-field>{% include 'partials/field.html' with field=form.balconies %}</div>
+      <div class="col-md-3">{% include 'partials/field.html' with field=form.area_value %}</div>
+      <div class="col-md-3">{% include 'partials/field.html' with field=form.area_unit %}</div>
+      <div class="col-md-3" data-furnish-field>{% include 'partials/field.html' with field=form.furnishing %}</div>
+      <div class="col-md-3">{% include 'partials/field.html' with field=form.availability %}</div>
+      <div class="col-md-3 d-flex align-items-end"><div class="form-check mb-2">{{ form.has_parking }}<label class="form-check-label" for="{{ form.has_parking.id_for_label }}">Parking available</label></div></div>
+    </div></div>
+
+  <div class="form-section"><h5><span class="num">4</span> Amenities</h5>
+    {% for cb in form.amenities %}<label class="amenity-check" for="{{ cb.id_for_label }}">{{ cb.tag }}{{ cb.choice_label }}</label>{% endfor %}
+    {{ form.amenities.errors }}</div>
+
+  <div class="form-section"><h5><span class="num">5</span> Photos</h5>
+    {% if mode == 'edit' and images %}
+      <p class="small text-muted">Current photos - choose the main image or tick <em>Delete</em> to remove a photo (applied when you save).</p>
+      <div class="row g-3 mb-3">{% for img in images %}
+        <div class="col-6 col-md-3"><div class="img-manage">
+          {% if img.is_cover %}<span class="badge-ef badge-verified cover-tag">MAIN</span>{% endif %}
+          <img src="{{ img.url }}" class="img-fluid rounded mb-2" style="aspect-ratio:3/2;object-fit:cover;width:100%" alt="" onerror="this.onerror=null;this.src='{% static 'img/placeholder.svg' %}'">
+          <div class="form-check"><input class="form-check-input" type="radio" name="cover_image" value="{{ img.pk }}" id="cov{{ img.pk }}" {% if img.is_cover %}checked{% endif %}><label class="form-check-label small" for="cov{{ img.pk }}">Main image</label></div>
+          <div class="form-check"><input class="form-check-input" type="checkbox" name="delete_images" value="{{ img.pk }}" id="del{{ img.pk }}"><label class="form-check-label small text-danger" for="del{{ img.pk }}">Delete</label></div>
+        </div></div>{% endfor %}</div>
+    {% endif %}
+    <div class="row g-3">
+      <div class="col-md-6">{% include 'partials/field.html' with field=form.main_image %}<div class="preview-grid" id="mainPreview"></div></div>
+      <div class="col-md-6">{% include 'partials/field.html' with field=form.images %}<div class="preview-grid" id="extraPreview"></div></div>
+    </div></div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-ef" type="submit" name="intent" value="submit"><i class="bi bi-send me-1"></i>{% if user.is_admin_role or not require_approval %}Publish listing{% else %}Submit for approval{% endif %}</button>
+    <button class="btn btn-light-ef" type="submit" name="intent" value="draft" formnovalidate><i class="bi bi-save me-1"></i>Save as draft</button>
+    <a class="btn btn-light-ef" href="{% url 'dealers:properties' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/property_form.js' %}"></script>{% endblock %}

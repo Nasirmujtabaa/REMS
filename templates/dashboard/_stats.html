@@ -1,0 +1,5 @@
+<div class="row g-3 mb-4">
+  {% for label, value, icon in stats %}
+  <div class="col-6 col-xl-{% if stats|length == 6 %}2{% elif stats|length == 5 %}{% widthratio 12 5 1 %}{% else %}3{% endif %} col-md-4"><div class="stat-card"><div class="stat-icon"><i class="bi {{ icon }}"></i></div><div><strong>{{ value }}</strong><span>{{ label }}</span></div></div></div>
+  {% endfor %}
+</div>

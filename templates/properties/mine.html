@@ -1,0 +1,38 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% block title %}My properties{% endblock %}
+{% block dash_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="dash-title">My properties</h1><p class="text-muted mb-0">Every listing you own, with its publication status.</p></div>
+  <a href="{% url 'dealers:property_add' %}" class="btn btn-ef"><i class="bi bi-plus-lg me-1"></i>Add property</a>
+</div>
+<div class="d-flex flex-wrap gap-2 mb-3">{% for key, label in tabs %}<a class="btn btn-sm {% if status == key %}btn-ef{% else %}btn-light-ef{% endif %}" href="?status={{ key }}">{{ label }}</a>{% endfor %}</div>
+<form class="mb-3" method="get"><input type="hidden" name="status" value="{{ status }}"><div class="input-group" style="max-width:420px"><input class="form-control" name="q" value="{{ q }}" placeholder="Search title, city or code"><button class="btn btn-ef">Search</button></div></form>
+<div class="card-ef"><div class="table-responsive"><table class="table table-ef align-middle">
+  <thead><tr><th></th><th>Property</th><th>Price</th><th>Status</th><th>Views</th><th>Saves</th><th>Enquiries</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for p in page_obj %}
+  <tr>
+    <td><img class="thumb-sm" src="{{ p.cover_url }}" alt="" style="object-fit:cover" onerror="this.onerror=null;this.src='{% static 'img/placeholder.svg' %}'"></td>
+    <td><a href="{% url 'dealers:property_detail' p.pk %}" class="fw-semibold">{{ p.title }}</a><div class="small text-muted">{{ p.property_code }} · {{ p.category.get_segment_display }} {{ p.category.name }} · {{ p.city }}</div></td>
+    <td>{{ p.display_price }}</td>
+    <td><span class="status status-{{ p.status_key }}">{{ p.status_label }}</span></td>
+    <td>{{ p.views_count }}</td><td>{{ p.fav_count }}</td><td>{{ p.inquiry_count }}</td>
+    <td class="text-end text-nowrap">
+      <a class="btn btn-light-ef btn-sm" href="{% url 'dealers:property_detail' p.pk %}" title="View"><i class="bi bi-eye"></i></a>
+      <a class="btn btn-light-ef btn-sm" href="{% url 'dealers:property_edit' p.pk %}" title="Edit"><i class="bi bi-pencil"></i></a>
+      <div class="dropdown d-inline-block">
+        <button class="btn btn-light-ef btn-sm" data-bs-toggle="dropdown" aria-label="Change status"><i class="bi bi-three-dots"></i></button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          {% if p.approval_status == 'draft' or p.approval_status == 'rejected' %}<li><form method="post" action="{% url 'dealers:listing_action' p.pk %}">{% csrf_token %}<input type="hidden" name="action" value="submit"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="dropdown-item">Submit for publication</button></form></li>{% endif %}
+          {% if p.approval_status == 'approved' or p.approval_status == 'pending' %}<li><form method="post" action="{% url 'dealers:listing_action' p.pk %}">{% csrf_token %}<input type="hidden" name="action" value="draft"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="dropdown-item">Move to draft</button></form></li>{% endif %}
+          {% for v, l in p.Availability.choices %}{% if p.availability != v %}<li><form method="post" action="{% url 'dealers:listing_action' p.pk %}">{% csrf_token %}<input type="hidden" name="action" value="{{ v }}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="dropdown-item">Mark {{ l|lower }}</button></form></li>{% endif %}{% endfor %}
+        </ul>
+      </div>
+      <form class="d-inline" method="post" action="{% url 'dealers:property_delete' p.pk %}" data-confirm="Delete '{{ p.title }}' permanently? Its photos and enquiries will be removed too.">{% csrf_token %}<button class="btn btn-light-ef btn-sm text-danger" title="Delete"><i class="bi bi-trash"></i></button></form>
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="8"><div class="empty-state"><i class="bi bi-house-add"></i>No properties here yet.<br><a href="{% url 'dealers:property_add' %}" class="btn btn-ef mt-3">Add your first property</a></div></td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% include 'partials/pagination.html' %}
+{% endblock %}

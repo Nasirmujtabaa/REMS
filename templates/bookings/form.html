@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Request a viewing{% endblock %}
+{% block body_attrs %}data-slots-url="{% url 'bookings:slots' p.pk %}"{% endblock %}
+{% block content %}
+<div class="container py-5"><div class="row g-4">
+  <div class="col-lg-7">
+    <span class="eyebrow">Property visit</span><h1 class="section-title">Request a viewing</h1>
+    <div class="card-ef p-4">
+      <form method="post" novalidate>{% csrf_token %}
+        {% include 'partials/form_fields.html' with form=form %}
+        <div class="form-text mt-2" id="slotHint">Choose a date to see available slots. Visits can be booked up to 60 days ahead.</div>
+        <button class="btn btn-ef mt-3" type="submit"><i class="bi bi-calendar-check me-1"></i>Request viewing</button>
+        <a href="{% url 'properties:detail' p.pk %}" class="btn btn-light-ef mt-3">Back</a>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-5"><div class="card-ef overflow-hidden">
+    <img src="{{ p.cover_url }}" alt="" style="aspect-ratio:16/10;object-fit:cover;width:100%" onerror="this.onerror=null;this.src='{% static 'img/placeholder.svg' %}'">
+    <div class="p-4"><div class="prop-price">{{ p.display_price }}</div><h5 class="mb-1">{{ p.title }}</h5><div class="text-muted small mb-2"><i class="bi bi-geo-alt"></i> {{ p.location }}, {{ p.city }}</div>
+      <div class="small">Owner: <strong>{{ p.owner.display_name }}</strong></div></div>
+  </div></div>
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    var d = document.getElementById('id_date');
+    if (d) {
+      d.min = "{{ today|date:'Y-m-d' }}";
+      d.max = "{{ max_date|date:'Y-m-d' }}";
+    }
+  })();
+</script>
+<script src="{% static 'js/booking.js' %}"></script>
+{% endblock %}

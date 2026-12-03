@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Privacy policy{% endblock %}
+{% block content %}
+<section class="section"><div class="container prose" style="max-width:820px">
+  <h1>Privacy policy</h1><p class="text-muted">Academic demonstration project - this text is a sample, not legal advice.</p>
+  <h4>Information we collect</h4><p>Account details (name, e-mail, phone), listing content you submit, viewing requests, enquiries and chat messages sent to the assistant.</p>
+  <h4>How we use it</h4><p>To operate the platform: show listings, route enquiries and bookings to owners, send in-app notifications and keep the service secure.</p>
+  <h4>AI assistant</h4><p>Messages you type into the assistant may be sent to Groq, a third-party AI provider, together with matching public listing details, to generate a reply. Please do not share sensitive personal data in the chat.</p>
+  <h4>Security</h4><p>Passwords are stored as salted hashes. Sessions and forms are protected by CSRF tokens. Uploaded images are validated.</p>
+  <h4>Contact</h4><p>Questions? Use the <a href="{% url 'core:contact' %}">contact page</a>.</p>
+</div></section>
+{% endblock %}

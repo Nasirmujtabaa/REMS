@@ -1,0 +1,20 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% block title %}My dashboard{% endblock %}
+{% block dash_content %}
+<div class="mb-4"><h1 class="dash-title">Welcome back, {{ user.first_name|default:user.username }}!</h1><p class="text-muted mb-0">Your saved homes, visits and conversations in one place.</p></div>
+{% include 'dashboard/_stats.html' %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h4 class="mb-0">Favorite properties</h4><a href="{% url 'properties:favorites' %}" class="btn btn-sm btn-ef-outline">View all</a></div>
+<div class="row g-4 mb-4">{% for f in favs %}{% with p=f.property %}<div class="col-md-6 col-xl-3">{% include 'properties/_card.html' %}</div>{% endwith %}{% empty %}<div class="col-12"><div class="card-ef empty-state"><i class="bi bi-heart"></i>No favorites yet. <a href="{% url 'properties:list' %}">Explore properties</a></div></div>{% endfor %}</div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-6"><div class="card-ef h-100"><div class="card-header-ef">Upcoming visits <a href="{% url 'bookings:mine' %}" class="btn btn-sm btn-ef-outline">All bookings</a></div>
+    <ul class="list-group list-group-flush">{% for b in upcoming %}<li class="list-group-item d-flex justify-content-between"><span><a href="{% url 'properties:detail' b.property.pk %}" class="fw-semibold">{{ b.property.title }}</a><br><small class="text-muted">{{ b.date|date:"D, d M" }} · {{ b.get_time_slot_display }}</small></span><span class="status status-{{ b.status }} align-self-center">{{ b.get_status_display }}</span></li>{% empty %}<li class="list-group-item text-center text-muted py-4">No upcoming visits.</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-6"><div class="card-ef h-100"><div class="card-header-ef">Recent enquiries <a href="{% url 'inquiries:mine' %}" class="btn btn-sm btn-ef-outline">All enquiries</a></div>
+    <ul class="list-group list-group-flush">{% for i in inquiries %}<li class="list-group-item d-flex justify-content-between"><span><a href="{% url 'properties:detail' i.property.pk %}" class="fw-semibold">{{ i.property.title }}</a><br><small class="text-muted">{{ i.created_at|date:"d M Y" }}</small></span><span class="status status-{{ i.status }} align-self-center">{{ i.get_status_display }}</span></li>{% empty %}<li class="list-group-item text-center text-muted py-4">No enquiries yet.</li>{% endfor %}</ul></div></div>
+</div>
+<div class="card-ef mb-4"><div class="card-header-ef">Booking history</div><div class="table-responsive"><table class="table table-ef"><thead><tr><th>Property</th><th>Date</th><th>Time</th><th>Status</th></tr></thead><tbody>
+  {% for b in history %}<tr><td>{{ b.property.title }}</td><td>{{ b.date|date:"d M Y" }}</td><td>{{ b.get_time_slot_display }}</td><td><span class="status status-{{ b.status }}">{{ b.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No bookings yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<h4 class="mb-3">Recently viewed</h4>
+<div class="row g-4 mb-4">{% for v in viewed %}{% with p=v.property %}<div class="col-md-6 col-xl-3">{% include 'properties/_card.html' %}</div>{% endwith %}{% empty %}<div class="col-12"><div class="card-ef empty-state"><i class="bi bi-eye"></i>Properties you view will appear here.</div></div>{% endfor %}</div>
+<div class="card-ef p-4 d-flex flex-wrap justify-content-between align-items-center gap-2"><div><h5 class="mb-1">Profile settings</h5><span class="text-muted small">Update your name, e-mail, phone and photo.</span></div><a href="{% url 'accounts:profile' %}" class="btn btn-ef">Manage profile</a></div>
+{% endblock %}

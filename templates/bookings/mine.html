@@ -1,0 +1,17 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}My bookings{% endblock %}
+{% block dash_content %}
+<h1 class="dash-title">My viewing requests</h1><p class="text-muted mb-3">Track your requested property viewings.</p>
+<div class="mb-3 d-flex gap-2 flex-wrap"><a class="btn btn-sm {% if not status %}btn-ef{% else %}btn-light-ef{% endif %}" href="?">All</a>{% for v, l in statuses %}<a class="btn btn-sm {% if status == v %}btn-ef{% else %}btn-light-ef{% endif %}" href="?status={{ v }}">{{ l }}</a>{% endfor %}</div>
+<div class="card-ef"><div class="table-responsive"><table class="table table-ef">
+  <thead><tr><th>Property</th><th>Date</th><th>Time</th><th>Owner</th><th>Status</th><th class="text-end">Action</th></tr></thead><tbody>
+  {% for b in page_obj %}<tr>
+    <td><a class="fw-semibold" href="{% url 'properties:detail' b.property.pk %}">{{ b.property.title }}</a><div class="small text-muted">{{ b.property.city }}</div></td>
+    <td>{{ b.date|date:"D, d M Y" }}</td><td>{{ b.get_time_slot_display }}</td><td>{{ b.property.owner.display_name }}</td>
+    <td><span class="status status-{{ b.status }}">{{ b.get_status_display }}</span></td>
+    <td class="text-end">{% if b.status == 'pending' or b.status == 'confirmed' %}
+      <form method="post" action="{% url 'bookings:update_status' b.pk %}" data-confirm="Cancel this visit?">{% csrf_token %}<input type="hidden" name="status" value="cancelled"><button class="btn btn-light-ef btn-sm text-danger">Cancel</button></form>{% else %}<span class="text-muted">-</span>{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-calendar-x"></i>No bookings yet.<br><a href="{% url 'properties:list' %}" class="btn btn-ef mt-3">Find a property to visit</a></div></td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% include 'partials/pagination.html' %}
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Explore properties{% endblock %}
+{% block content %}
+<section class="page-banner py-4" style="background-image:url('https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80')">
+  <div class="container"><span class="eyebrow" style="color:var(--ef-sand)">Explore</span><h1 class="h2 mb-0">Find your next property</h1></div>
+</section>
+<section class="section-sm"><div class="container"><div class="row g-4">
+  <aside class="col-lg-3">
+    <button class="btn btn-ef-outline w-100 d-lg-none mb-3" data-bs-toggle="collapse" data-bs-target="#filters"><i class="bi bi-sliders me-1"></i> Filters</button>
+    <div class="collapse d-lg-block" id="filters">
+      <form id="filterForm" method="get" class="card-ef p-3 filter-card">
+        <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">Filters</h5><a href="{% url 'properties:list' %}" class="small">Reset</a></div>
+        <div class="mb-3"><label class="form-label" for="id_q">Location, locality or keyword</label>{{ form.q }}</div>
+        <div class="row g-2 mb-3">
+          <div class="col-12"><label class="form-label" for="id_segment">Residential / Commercial</label><select name="segment" id="id_segment" class="form-select" data-seg-select>{% for v, l in form.fields.segment.choices %}<option value="{{ v }}" {% if form.segment.value == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+          <div class="col-6"><label class="form-label" for="id_listing_type">Buy / Rent</label>{{ form.listing_type }}</div>
+          <div class="col-6"><label class="form-label" for="id_category">Property type</label><select name="category" id="id_category" class="form-select" data-type-select><option value="">All types</option>{% for c in categories %}<option value="{{ c.slug }}" data-segment="{{ c.segment }}" {% if form.category.value == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><label class="form-label" for="id_min_price">Min price (₹)</label>{{ form.min_price }}</div>
+          <div class="col-6"><label class="form-label" for="id_max_price">Max price (₹)</label>{{ form.max_price }}</div>
+        </div>
+        <div class="mb-3"><label class="form-label" for="id_bedrooms">Min. bedrooms <span class="text-muted small">(residential)</span></label>{{ form.bedrooms }}</div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><label class="form-label" for="id_min_area">Min area (sq ft)</label>{{ form.min_area }}</div>
+          <div class="col-6"><label class="form-label" for="id_max_area">Max area (sq ft)</label>{{ form.max_area }}</div>
+        </div>
+        <div class="mb-3"><label class="form-label" for="id_furnishing">Furnishing</label>{{ form.furnishing }}</div>
+        <div class="mb-3"><label class="form-label" for="id_availability">Availability</label>{{ form.availability }}</div>
+        <div class="form-check mb-3">{{ form.parking }}<label class="form-check-label" for="id_parking">Parking available</label></div>
+        <div class="mb-3"><label class="form-label">Amenities</label>
+          {% for cb in form.amenities %}<div class="form-check">{{ cb.tag }}<label class="form-check-label small" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label></div>{% endfor %}
+        </div>
+        <button class="btn btn-ef w-100" type="submit">Apply filters</button>
+      </form>
+    </div>
+  </aside>
+  <div class="col-lg-9">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div><strong>{{ total }}</strong> propert{{ total|pluralize:"y,ies" }} found</div>
+      <div class="d-flex align-items-center gap-2"><label for="id_sort" class="small text-muted mb-0">Sort by</label><select name="sort" id="id_sort" form="filterForm" class="form-select form-select-sm" onchange="this.form.submit()">{% for value, label in form.fields.sort.choices %}<option value="{{ value }}" {% if form.sort.value == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    </div>
+    {% if form.errors %}<div class="alert alert-warning">Some filters were invalid and were ignored.</div>{% endif %}
+    <div class="row g-4">
+      {% for p in page_obj %}<div class="col-md-6 col-xl-4">{% include 'properties/_card.html' %}</div>
+      {% empty %}<div class="col-12"><div class="card-ef empty-state"><i class="bi bi-search"></i><h5>No properties match your filters</h5><p>Try widening your budget or removing a filter.</p><a class="btn btn-ef" href="{% url 'properties:list' %}">Clear filters</a></div></div>{% endfor %}
+    </div>
+    {% include 'partials/pagination.html' %}
+  </div>
+</div></div></section>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/segment_filter.js' %}"></script>{% endblock %}

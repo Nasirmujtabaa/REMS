@@ -1,0 +1,3 @@
+# Core + PostgreSQL driver with bundled libpq (the usual choice)
+-r requirements.txt
+psycopg[binary]>=3.1

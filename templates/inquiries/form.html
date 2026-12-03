@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Contact dealer{% endblock %}
+{% block content %}
+<div class="container py-5"><div class="row g-4">
+  <div class="col-lg-7"><span class="eyebrow">Enquiry</span><h1 class="section-title">Contact the dealer</h1>
+    <div class="card-ef p-4"><form method="post" novalidate>{% csrf_token %}{% include 'partials/form_fields.html' with form=form %}
+      <button class="btn btn-ef mt-3" type="submit"><i class="bi bi-send me-1"></i>Send enquiry</button> <a href="{% url 'properties:detail' p.pk %}" class="btn btn-light-ef mt-3">Back</a></form></div></div>
+  <div class="col-lg-5"><div class="card-ef p-4"><div class="prop-price">{{ p.display_price }}</div><h5>{{ p.title }}</h5><div class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> {{ p.location }}, {{ p.city }}</div><div class="small">Owner: <strong>{{ p.owner.display_name }}</strong></div></div></div>
+</div></div>
+{% endblock %}

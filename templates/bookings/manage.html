@@ -1,0 +1,29 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Manage bookings{% endblock %}
+{% block dash_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="dash-title">Viewing requests</h1><p class="text-muted mb-0">{% if user.is_admin_role %}All bookings on the platform.{% else %}Requests for your properties.{% endif %}</p></div>
+  {% if user.is_admin_role %}<a class="btn btn-ef-outline" href="{% url 'dashboard:export' 'bookings' %}"><i class="bi bi-download me-1"></i>Export CSV</a>{% endif %}
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Search property or customer"></div>
+  <div class="col-md-3"><select class="form-select" name="status"><option value="">All statuses</option>{% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-ef w-100">Filter</button></div>
+</form>
+<div class="card-ef"><div class="table-responsive"><table class="table table-ef">
+  <thead><tr><th>Property</th><th>Customer</th><th>Date</th><th>Time</th><th>Message</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+  {% for b in page_obj %}<tr>
+    <td><a class="fw-semibold" href="{% url 'properties:detail' b.property.pk %}">{{ b.property.title }}</a><div class="small text-muted">{{ b.property.property_code }}</div></td>
+    <td>{{ b.customer.display_name }}<div class="small text-muted">{{ b.customer.email }}</div></td>
+    <td>{{ b.date|date:"d M Y" }}</td><td>{{ b.get_time_slot_display }}</td>
+    <td class="small" style="max-width:200px">{{ b.message|default:"-"|truncatechars:70 }}</td>
+    <td><span class="status status-{{ b.status }}">{{ b.get_status_display }}</span></td>
+    <td class="text-end text-nowrap">
+      {% for s, label in b.allowed %}
+      <form class="d-inline" method="post" action="{% url 'bookings:update_status' b.pk %}" {% if s == 'rejected' or s == 'cancelled' %}data-confirm="Mark this booking as {{ label|lower }}? The customer will be notified."{% endif %}>{% csrf_token %}<input type="hidden" name="status" value="{{ s }}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm {% if s == 'confirmed' or s == 'completed' %}btn-ef{% else %}btn-light-ef text-danger{% endif %}">{{ label }}</button></form>
+      {% empty %}<span class="text-muted">-</span>{% endfor %}
+    </td></tr>
+  {% empty %}<tr><td colspan="7"><div class="empty-state"><i class="bi bi-calendar-x"></i>No viewing requests found.</div></td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% include 'partials/pagination.html' %}
+{% endblock %}

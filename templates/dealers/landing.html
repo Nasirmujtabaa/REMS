@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}For Dealers{% endblock %}
+{% block meta_desc %}List your properties on EstateFlow and reach verified buyers and tenants.{% endblock %}
+{% block content %}
+<section class="dealer-hero" style="background-image:url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1920&q=80')">
+  <div class="container">
+    <span class="eyebrow" style="color:var(--ef-sand)">EstateFlow for property dealers</span>
+    <h1 class="mt-2 mb-3">Turn your listings into <em>qualified enquiries.</em></h1>
+    <p class="lead mb-4" style="color:rgba(255,255,255,.85);max-width:600px">Register as a dealer, publish residential and commercial properties with photos, and manage buyer enquiries and viewing requests from one dashboard.</p>
+    <div class="d-flex flex-wrap gap-2 mb-5">
+      {% if user.is_authenticated and user.is_dealer_role %}
+        <a href="{% url 'dealers:dashboard' %}" class="btn btn-sand btn-lg"><i class="bi bi-speedometer2 me-1"></i> Open my dashboard</a>
+        <a href="{% url 'dealers:property_add' %}" class="btn btn-outline-light btn-lg"><i class="bi bi-plus-lg me-1"></i> Add a property</a>
+      {% else %}
+        <a href="{% url 'dealers:register' %}" class="btn btn-sand btn-lg"><i class="bi bi-person-plus me-1"></i> Register as a dealer</a>
+        <a href="{% url 'dealers:login' %}" class="btn btn-outline-light btn-lg"><i class="bi bi-box-arrow-in-right me-1"></i> Dealer login</a>
+      {% endif %}
+    </div>
+    <div class="d-flex flex-wrap gap-3">
+      <div class="stat-pill"><strong>{{ stats.listings }}</strong><span>Live listings</span></div>
+      <div class="stat-pill"><strong>{{ stats.dealers }}</strong><span>Registered dealers</span></div>
+      <div class="stat-pill"><strong>{{ stats.cities }}</strong><span>Cities covered</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="text-center mb-5"><span class="eyebrow">Why list with us</span><h2 class="section-title">Everything a dealer needs</h2></div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3"><div class="benefit"><i class="bi bi-images"></i><h5 class="mt-2">Photo-first listings</h5><p class="small text-muted mb-0">Upload a main image and a full gallery. Photos are cropped consistently so every listing looks professional.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="benefit"><i class="bi bi-patch-check"></i><h5 class="mt-2">Verified badge</h5><p class="small text-muted mb-0">Approved listings earn the Verified badge, which builds buyer trust.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="benefit"><i class="bi bi-chat-left-text"></i><h5 class="mt-2">Enquiry inbox</h5><p class="small text-muted mb-0">Buyers contact you through the platform. Reply, track status and never lose a lead.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="benefit"><i class="bi bi-calendar-check"></i><h5 class="mt-2">Viewing requests</h5><p class="small text-muted mb-0">Buyers book real time slots; you confirm, reschedule or reject. No double bookings.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section bg-forest">
+  <div class="container">
+    <div class="text-center mb-5"><span class="eyebrow" style="color:var(--ef-sand)">How it works</span><h2 class="section-title text-white">From signup to enquiry in four steps</h2></div>
+    <div class="row g-4">
+      <div class="col-md-3"><div class="step-num">01</div><h5 class="text-white">Register</h5><p class="small" style="color:#b9c4bf">Create a free dealer account with your business details.</p></div>
+      <div class="col-md-3"><div class="step-num">02</div><h5 class="text-white">Add property</h5><p class="small" style="color:#b9c4bf">Choose Residential or Commercial, fill the details, upload photos.</p></div>
+      <div class="col-md-3"><div class="step-num">03</div><h5 class="text-white">Get published</h5><p class="small" style="color:#b9c4bf">An administrator reviews it; once published, buyers see it instantly.</p></div>
+      <div class="col-md-3"><div class="step-num">04</div><h5 class="text-white">Respond</h5><p class="small" style="color:#b9c4bf">Answer enquiries and confirm viewing requests from your dashboard.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container text-center">
+    <h2 class="section-title">Ready to list your first property?</h2>
+    <p class="text-muted mb-4">Residential: apartments, villas, houses, plots. Commercial: offices, shops, showrooms, warehouses.</p>
+    {% if user.is_authenticated and user.is_dealer_role %}<a href="{% url 'dealers:property_add' %}" class="btn btn-ef btn-lg">Add a property</a>
+    {% else %}<a href="{% url 'dealers:register' %}" class="btn btn-ef btn-lg">Create dealer account</a> <a href="{% url 'dealers:login' %}" class="btn btn-ef-outline btn-lg">I already have one</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

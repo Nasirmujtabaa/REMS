@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Dealer registration{% endblock %}
+{% block content %}
+<div class="container auth-wrap py-4"><div class="auth-card w-100"><div class="row g-0">
+  <div class="col-lg-4 d-none d-lg-block auth-side" style="background-image:url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80')">
+    <div class="p-5 d-flex flex-column justify-content-end h-100"><span class="eyebrow" style="color:var(--ef-sand)">For dealers</span><h2 class="text-white">Reach more buyers.</h2><p class="mb-0" style="color:#d9e0dc">Publish properties, receive enquiries and manage viewings in one place.</p></div>
+  </div>
+  <div class="col-lg-8 p-4 p-md-5">
+    <h1 class="h2 mb-1">Register as a dealer</h1><p class="text-muted mb-4">Free to join. Your listings go live after a quick admin review.</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% include 'partials/form_fields.html' with form=form %}
+      <button class="btn btn-ef w-100 mt-4" type="submit">Create dealer account</button>
+    </form>
+    <p class="mt-4 mb-0 text-center">Already a dealer? <a href="{% url 'dealers:login' %}">Dealer login</a> &middot; Looking to buy or rent? <a href="{% url 'accounts:register' %}">Buyer sign-up</a></p>
+  </div>
+</div></div></div>
+{% endblock %}

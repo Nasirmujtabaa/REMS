@@ -1,0 +1,37 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+{% block title %}Manage properties{% endblock %}
+{% block dash_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h1 class="dash-title">Properties</h1><p class="text-muted mb-0">Approve, reject, edit or remove listings.</p></div>
+<div class="d-flex gap-2"><a class="btn btn-ef-outline" href="{% url 'dashboard:export' 'properties' %}"><i class="bi bi-download me-1"></i>Export CSV</a><a class="btn btn-ef" href="{% url 'properties:create' %}"><i class="bi bi-plus-lg me-1"></i>Add</a></div></div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Search title, city, code, owner"></div>
+  <div class="col-md-3"><select class="form-select" name="approval"><option value="">All approvals</option>{% for v, l in approvals %}<option value="{{ v }}" {% if approval == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><select class="form-select" name="availability"><option value="">All availability</option>{% for v, l in availabilities %}<option value="{{ v }}" {% if availability == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-ef w-100">Filter</button></div>
+</form>
+<div class="card-ef"><div class="table-responsive"><table class="table table-ef">
+  <thead><tr><th></th>
+    <th><a href="?{{ querystring }}&sort=title&dir={% if sort == 'title' and dir == 'asc' %}desc{% else %}asc{% endif %}">Property</a></th>
+    <th>Owner</th>
+    <th><a href="?{{ querystring }}&sort=city&dir={% if sort == 'city' and dir == 'asc' %}desc{% else %}asc{% endif %}">City</a></th>
+    <th><a href="?{{ querystring }}&sort=price&dir={% if sort == 'price' and dir == 'asc' %}desc{% else %}asc{% endif %}">Price</a></th>
+    <th>Approval</th><th>Availability</th>
+    <th><a href="?{{ querystring }}&sort=views&dir={% if sort == 'views' and dir == 'asc' %}desc{% else %}asc{% endif %}">Views</a></th>
+    <th class="text-end">Actions</th></tr></thead><tbody>
+  {% for p in page_obj %}<tr>
+    <td><img class="thumb-sm" src="{{ p.cover_url }}" alt="" onerror="this.onerror=null;this.src='{% static 'img/placeholder.svg' %}'"></td>
+    <td><a class="fw-semibold" href="{% url 'properties:detail' p.pk %}">{{ p.title }}</a><div class="small text-muted">{{ p.property_code }} · {{ p.category.name }}</div></td>
+    <td>{{ p.owner.display_name }}</td><td>{{ p.city }}</td><td>{{ p.display_price }}</td>
+    <td><span class="status status-{{ p.approval_status }}">{{ p.get_approval_status_display }}</span></td>
+    <td><span class="status status-{{ p.availability }}">{{ p.get_availability_display }}</span></td><td>{{ p.views_count }}</td>
+    <td class="text-end text-nowrap">
+      {% if p.approval_status != 'approved' %}<form class="d-inline" method="post" action="{% url 'properties:moderate' p.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-ef btn-sm">Approve</button></form>{% endif %}
+      {% if p.approval_status != 'rejected' %}<form class="d-inline" method="post" action="{% url 'properties:moderate' p.pk %}" data-confirm="Reject '{{ p.title }}'? The owner will be notified.">{% csrf_token %}<input type="hidden" name="action" value="reject"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-light-ef btn-sm text-danger">Reject</button></form>{% endif %}
+      <a class="btn btn-light-ef btn-sm" href="{% url 'properties:update' p.pk %}" title="Edit"><i class="bi bi-pencil"></i></a>
+      <form class="d-inline" method="post" action="{% url 'properties:delete' p.pk %}" data-confirm="Delete '{{ p.title }}' permanently?">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-light-ef btn-sm text-danger" title="Delete"><i class="bi bi-trash"></i></button></form>
+    </td></tr>
+  {% empty %}<tr><td colspan="9" class="text-center text-muted py-4">No properties match your filters.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% include 'partials/pagination.html' %}
+{% endblock %}

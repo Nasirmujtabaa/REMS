@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Find Your Space. Manage Your Future.{% endblock %}
+{% block content %}
+<!-- HERO -->
+<section class="hero" style="background-image:url('https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1920&q=80')">
+  <div class="container py-5">
+    <span class="eyebrow" style="color:var(--ef-sand)">EstateFlow · Verified listings across India</span>
+    <h1 class="mt-2 mb-3">Discover Spaces That Feel Like Home.</h1>
+    <p class="lead mb-4">Browse verified apartments, villas and commercial spaces in Bengaluru, Mysuru, Pune, Hyderabad, Mumbai and Vijayapura. Compare, schedule a visit and talk to owners - all in one place.</p>
+    <form class="search-card" method="get" action="{% url 'properties:list' %}">
+      <div class="row g-3 align-items-end">
+        <div class="col-lg-4 col-md-6">
+          <label for="hq">Location</label>
+          <input id="hq" name="q" class="form-control" placeholder="City, locality or title" data-suggest="{% url 'properties:suggest' %}" autocomplete="off">
+        </div>
+        <div class="col-lg-2 col-md-6">
+          <label for="hs">Category</label>
+          <select id="hs" name="segment" class="form-select" data-seg-select><option value="">Residential &amp; Commercial</option><option value="residential">Residential</option><option value="commercial">Commercial</option></select>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <label for="hc">Property type</label>
+          <select id="hc" name="category" class="form-select" data-type-select><option value="">All types</option>{% for c in categories %}<option value="{{ c.slug }}" data-segment="{{ c.segment }}">{{ c.name }}</option>{% endfor %}</select>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <label for="hl">Buy / Rent</label>
+          <select id="hl" name="listing_type" class="form-select"><option value="">Buy or Rent</option><option value="sale">Buy</option><option value="rent">Rent</option></select>
+        </div>
+        <div class="col-lg-4 col-6">
+          <label for="hmin">Min budget (₹)</label>
+          <input id="hmin" name="min_price" type="number" min="0" step="1000" class="form-control" placeholder="0">
+        </div>
+        <div class="col-lg-4 col-6">
+          <label for="hmax">Max budget (₹)</label>
+          <input id="hmax" name="max_price" type="number" min="0" step="1000" class="form-control" placeholder="No limit">
+        </div>
+        <div class="col-lg-4 col-12"><button class="btn btn-ef w-100"><i class="bi bi-search me-1"></i> Explore properties</button></div>
+      </div>
+    </form>
+    <div class="hero-stats mt-4">
+      <div><strong>{{ stats.properties }}+</strong><span>Live listings</span></div>
+      <div><strong>{{ stats.cities }}</strong><span>Cities</span></div>
+      <div><strong>{{ stats.owners }}</strong><span>Owners &amp; agents</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section class="section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+      <div><span class="eyebrow">Handpicked</span><h2 class="section-title">Featured properties</h2><p class="section-sub mb-0">Verified homes and spaces our team recommends this week.</p></div>
+      <a href="{% url 'properties:list' %}" class="btn btn-ef-outline">View all properties <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for p in featured %}<div class="col-md-6 col-lg-4">{% include 'properties/_card.html' %}</div>
+      {% empty %}<div class="col-12"><div class="empty-state"><i class="bi bi-buildings"></i>No properties yet. Dealers can add listings from the <a href="{% url 'dealers:landing' %}">For Dealers</a> area (or run <code>python manage.py seed_demo</code> for sample data).</div></div>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section bg-white-ef">
+  <div class="container">
+    <div class="text-center mb-4"><span class="eyebrow">Browse by category</span><h2 class="section-title">What are you looking for?</h2></div>
+    <h5 class="mb-3"><i class="bi bi-house-heart text-terracotta me-2"></i>Residential</h5>
+    <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-5 mb-4">
+      {% for c in residential_types %}<div class="col"><a class="cat-tile" href="{% url 'properties:list' %}?category={{ c.slug }}"><i class="bi {{ c.icon }}"></i><strong>{{ c.name }}</strong><br><small>{{ c.total }} listing{{ c.total|pluralize }}</small></a></div>{% endfor %}
+    </div>
+    <h5 class="mb-3"><i class="bi bi-shop text-terracotta me-2"></i>Commercial</h5>
+    <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-5">
+      {% for c in commercial_types %}<div class="col"><a class="cat-tile" href="{% url 'properties:list' %}?category={{ c.slug }}"><i class="bi {{ c.icon }}"></i><strong>{{ c.name }}</strong><br><small>{{ c.total }} listing{{ c.total|pluralize }}</small></a></div>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section class="section">
+  <div class="container">
+    <div class="text-center mb-5"><span class="eyebrow">Why EstateFlow</span><h2 class="section-title">Real estate, made transparent</h2></div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg"><div class="feature-box"><div class="feature-icon"><i class="bi bi-patch-check"></i></div><h5>Verified listings</h5><p class="small text-muted mb-0">Every listing is reviewed by an administrator before it goes live.</p></div></div>
+      <div class="col-md-6 col-lg"><div class="feature-box"><div class="feature-icon"><i class="bi bi-compass"></i></div><h5>Easy discovery</h5><p class="small text-muted mb-0">Powerful filters for budget, bedrooms, area, furnishing and amenities.</p></div></div>
+      <div class="col-md-6 col-lg"><div class="feature-box"><div class="feature-icon"><i class="bi bi-eye"></i></div><h5>Transparent information</h5><p class="small text-muted mb-0">Clear specs, owner details and honest availability status.</p></div></div>
+      <div class="col-md-6 col-lg"><div class="feature-box"><div class="feature-icon"><i class="bi bi-shield-lock"></i></div><h5>Secure enquiries</h5><p class="small text-muted mb-0">Contact dealers inside the platform and track every response.</p></div></div>
+      <div class="col-md-6 col-lg"><div class="feature-box"><div class="feature-icon"><i class="bi bi-stars"></i></div><h5>Smart AI assistance</h5><p class="small text-muted mb-0">Ask our assistant - it answers using real listings from our database.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section bg-forest">
+  <div class="container">
+    <div class="text-center mb-5"><span class="eyebrow" style="color:var(--ef-sand)">How it works</span><h2 class="section-title text-white">Four simple steps</h2></div>
+    <div class="row g-4 text-center text-md-start">
+      <div class="col-md-3"><div class="step-num">01</div><h5 class="text-white">Explore</h5><p class="small" style="color:#b9c4bf">Search by city, type and budget.</p></div>
+      <div class="col-md-3"><div class="step-num">02</div><h5 class="text-white">Compare</h5><p class="small" style="color:#b9c4bf">Save favourites and compare up to three side by side.</p></div>
+      <div class="col-md-3"><div class="step-num">03</div><h5 class="text-white">Request a viewing</h5><p class="small" style="color:#b9c4bf">Pick a date and an available time slot.</p></div>
+      <div class="col-md-3"><div class="step-num">04</div><h5 class="text-white">Find your property</h5><p class="small" style="color:#b9c4bf">Talk to the owner and make it yours.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATIONS -->
+<section class="section">
+  <div class="container">
+    <div class="mb-4"><span class="eyebrow">Featured locations</span><h2 class="section-title">Explore by city</h2></div>
+    <div class="row g-3">
+      {% for l in locations %}
+      <div class="col-6 col-lg-4"><a class="loc-tile" href="{% url 'properties:list' %}?q={{ l.city|urlencode }}"><img src="{{ l.image }}" alt="{{ l.city }}" loading="lazy" onerror="this.onerror=null;this.src='{% static 'img/placeholder.svg' %}'"><div class="loc-info"><h5>{{ l.city }}</h5><small>{{ l.total }} propert{{ l.total|pluralize:"y,ies" }}</small></div></a></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if recent %}
+<section class="section-sm bg-white-ef">
+  <div class="container">
+    <div class="mb-4"><span class="eyebrow">Just listed</span><h2 class="section-title">Recently added</h2></div>
+    <div class="row g-4">{% for p in recent %}<div class="col-sm-6 col-lg-3">{% include 'properties/_card.html' %}</div>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<!-- TESTIMONIALS -->
+<section class="section">
+  <div class="container">
+    <div class="text-center mb-5"><span class="eyebrow">Testimonials</span><h2 class="section-title">What people say</h2><span class="demo-chip">Sample content for demonstration</span></div>
+    <div class="row g-4">
+      <div class="col-md-4"><div class="testimonial"><div class="text-warning mb-2"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div><p>"Booking a visit took two minutes and the owner confirmed the same day."</p><strong>Sample Customer A</strong><div class="small text-muted">Tenant, Bengaluru</div></div></div>
+      <div class="col-md-4"><div class="testimonial"><div class="text-warning mb-2"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div><p>"The dashboard shows views, favourites and enquiries for each of my listings."</p><strong>Sample Owner B</strong><div class="small text-muted">Property owner, Mysuru</div></div></div>
+      <div class="col-md-4"><div class="testimonial"><div class="text-warning mb-2"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i></div><p>"The AI assistant found 3 apartments within my budget in seconds."</p><strong>Sample Buyer C</strong><div class="small text-muted">Home buyer, Pune</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEALER CTA -->
+<section class="section-sm">
+  <div class="container">
+    <div class="cta-band p-4 p-md-5 text-center" style="background-image:url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=80')">
+      <span class="eyebrow" style="color:var(--ef-sand)">For dealers</span>
+      <h2>Are you a property dealer? List on EstateFlow.</h2>
+      <p class="mb-4" style="color:#d9e0dc">Publish residential and commercial listings with photos, receive buyer enquiries and manage viewing requests from one dashboard.</p>
+      {% if user.is_authenticated and user.is_dealer_role %}<a href="{% url 'dealers:dashboard' %}" class="btn btn-sand btn-lg">Open dealer dashboard</a>
+      {% else %}<a href="{% url 'dealers:register' %}" class="btn btn-sand btn-lg">Register as a dealer</a> <a href="{% url 'dealers:landing' %}" class="btn btn-outline-light btn-lg">Learn more</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/segment_filter.js' %}"></script>{% endblock %}
